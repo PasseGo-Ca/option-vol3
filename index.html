@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Options Vol. 3 — Les stratégies · PasseGo</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap');
+:root{
+  --bg:#fff;--bg2:#f8fafc;--bg3:#f1f5f9;
+  --accent:#059669;--accent2:#10b981;--accent3:#34d399;
+  --blue:#2E75B6;--blue-bg:rgba(46,117,182,.08);--blue-border:rgba(46,117,182,.3);
+  --green:#1B7A3D;--green-bg:rgba(27,122,61,.08);--green-border:rgba(27,122,61,.3);
+  --red:#ef4444;--red-bg:rgba(239,68,68,.08);--red-border:rgba(239,68,68,.3);
+  --yellow:#f59e0b;--yellow-bg:rgba(245,158,11,.08);--yellow-border:rgba(245,158,11,.3);
+  --teal-bg:rgba(5,150,105,.08);--teal-border:rgba(5,150,105,.3);
+  --text:#0f172a;--text2:#475569;--border:rgba(0,0,0,.08);--muted:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.75;overflow-x:hidden;}
+
+#progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));z-index:200;transition:width .1s;}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-size:13px;font-weight:800;letter-spacing:1px;}
+.nav-logo .passe{color:#2D2D2D;}
+.nav-logo .go{color:#1B7A3D;}
+.nav-badge{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--accent);background:var(--teal-bg);border:1px solid var(--teal-border);padding:4px 12px;border-radius:100px;}
+
+.reveal{opacity:0;transform:translateY(32px);transition:opacity .65s ease,transform .65s ease;}
+.reveal.visible{opacity:1;transform:none;}
+.stagger>*{opacity:0;transform:translateY(24px);transition:opacity .55s ease,transform .55s ease;}
+.stagger.visible>*:nth-child(1){opacity:1;transform:none;transition-delay:.05s;}
+.stagger.visible>*:nth-child(2){opacity:1;transform:none;transition-delay:.13s;}
+.stagger.visible>*:nth-child(3){opacity:1;transform:none;transition-delay:.21s;}
+.stagger.visible>*:nth-child(4){opacity:1;transform:none;transition-delay:.29s;}
+.stagger.visible>*:nth-child(5){opacity:1;transform:none;transition-delay:.37s;}
+.stagger.visible>*:nth-child(6){opacity:1;transform:none;transition-delay:.45s;}
+.stagger.visible>*:nth-child(7){opacity:1;transform:none;transition-delay:.53s;}
+.stagger.visible>*:nth-child(8){opacity:1;transform:none;transition-delay:.61s;}
+
+/* COVER */
+.cover{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 24px 60px;text-align:center;position:relative;overflow:hidden;}
+.cover-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(5,150,105,.07),transparent 70%),radial-gradient(ellipse 40% 40% at 80% 80%,rgba(16,185,129,.05),transparent 60%);}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(5,150,105,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(5,150,105,.04) 1px,transparent 1px);background-size:56px 56px;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);animation:float 8s ease-in-out infinite;}
+.orb1{width:360px;height:360px;background:rgba(5,150,105,.07);top:-80px;left:-80px;}
+.orb2{width:280px;height:280px;background:rgba(16,185,129,.05);bottom:-40px;right:-40px;animation-delay:-4s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-24px);}}
+.cover-series{position:relative;z-index:2;display:inline-flex;align-items:center;gap:8px;background:var(--teal-bg);border:1px solid var(--teal-border);color:var(--accent);padding:7px 18px;border-radius:100px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:28px;animation:fadeUp .8s ease .1s both;}
+.cover-logo{position:relative;z-index:2;margin-bottom:18px;animation:fadeUp .8s ease .2s both;}
+.cover-logo-inner{display:inline-flex;align-items:baseline;font-size:13px;font-weight:800;letter-spacing:3px;text-transform:uppercase;padding-right:4px;}
+.cover-logo-inner .passe{color:#2D2D2D;}
+.cover-logo-inner .go{color:#1B7A3D;}
+/* FIX: line-height + padding-bottom pour éviter le rognage du descender du g */
+.cover h1{position:relative;z-index:2;font-family:'Playfair Display',serif;font-size:clamp(42px,8vw,82px);font-weight:900;line-height:1.15;padding-bottom:0.1em;background:linear-gradient(135deg,#064e3b 0%,var(--accent) 45%,var(--accent2) 80%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;animation:fadeUp .9s ease .3s both;}
+.cover-vol{position:relative;z-index:2;font-size:13px;color:var(--muted);font-style:italic;margin-bottom:10px;animation:fadeUp .9s ease .35s both;}
+.cover-sub{position:relative;z-index:2;font-size:15px;color:var(--text2);margin-bottom:44px;animation:fadeUp .9s ease .4s both;}
+.cover-tags{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:40px;animation:fadeUp .9s ease .5s both;}
+.cover-tag{background:rgba(0,0,0,.03);border:1px solid var(--border);padding:6px 14px;border-radius:8px;font-size:11px;color:var(--text2);font-weight:500;}
+.cover-meta{position:relative;z-index:2;font-size:11px;color:var(--muted);letter-spacing:1.5px;animation:fadeUp .9s ease .6s both;}
+.scroll-ind{position:relative;z-index:2;margin-top:36px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase;animation:fadeUp 1s ease 1s both;}
+.scroll-line{width:1px;height:36px;background:linear-gradient(to bottom,var(--accent),transparent);animation:sp 2s ease infinite;}
+@keyframes sp{0%,100%{opacity:.3;}50%{opacity:1;}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* SERIE */
+.serie-section{padding:60px 24px;background:var(--bg2);border-top:1px solid var(--border);}
+.inner{max-width:900px;margin:0 auto;}
+.section-label{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.serie-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-top:20px;}
+.serie-item{border-radius:12px;padding:16px;border:1px solid var(--border);background:var(--bg);position:relative;}
+.serie-item.active{border-color:var(--teal-border);background:var(--teal-bg);}
+.serie-item.done{border-color:var(--green-border);background:var(--green-bg);}
+.serie-num{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px;}
+.serie-item.active .serie-num{color:var(--accent);}
+.serie-item.done .serie-num{color:var(--green);}
+.serie-item:not(.active):not(.done) .serie-num{color:var(--muted);}
+.serie-item h4{font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;}
+.serie-item p{font-size:11px;color:var(--text2);}
+.active-tag{position:absolute;top:10px;right:10px;font-size:9px;font-weight:700;letter-spacing:1px;background:var(--accent);color:#fff;padding:2px 7px;border-radius:100px;}
+
+/* SECTIONS */
+.content-section{padding:80px 24px;border-top:1px solid var(--border);}
+.content-section:nth-child(odd){background:var(--bg);}
+.content-section:nth-child(even){background:var(--bg2);}
+.section-header{display:flex;align-items:flex-start;gap:20px;margin-bottom:40px;}
+.section-num{font-size:64px;font-weight:900;line-height:1;font-family:'Playfair Display',serif;flex-shrink:0;background:linear-gradient(135deg,rgba(5,150,105,.3),rgba(16,185,129,.15));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.section-head-text h2{font-family:'Playfair Display',serif;font-size:clamp(22px,4vw,32px);color:var(--text);font-weight:800;margin-bottom:4px;}
+.section-head-text .en{font-size:12px;color:var(--muted);font-style:italic;}
+.lead{font-size:14px;color:var(--text2);margin-bottom:22px;line-height:1.85;}
+.lead strong{color:var(--text);}
+
+/* BOXES */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:16px;padding:22px;margin-bottom:16px;}
+.card-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px;color:var(--text2);}
+.card p{color:var(--text2);font-size:13px;margin-bottom:8px;}
+.card p:last-child{margin-bottom:0;}
+.principle{background:var(--teal-bg);border:1px solid var(--teal-border);border-left:3px solid var(--accent);border-radius:14px;padding:20px 24px;margin:20px 0;}
+.principle .label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;}
+.principle p{color:var(--text);font-size:13px;}
+.tip{background:var(--green-bg);border:1px solid var(--green-border);border-left:3px solid var(--green);border-radius:14px;padding:18px 22px;margin:18px 0;}
+.tip .label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--green);margin-bottom:8px;}
+.tip p{color:var(--text2);font-size:13px;}
+.warning{background:var(--red-bg);border:1px solid var(--red-border);border-left:3px solid var(--red);border-radius:14px;padding:18px 22px;margin:18px 0;}
+.warning .label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:8px;}
+.warning p{color:var(--text2);font-size:13px;}
+.caution{background:var(--yellow-bg);border:1px solid var(--yellow-border);border-left:3px solid var(--yellow);border-radius:14px;padding:18px 22px;margin:18px 0;}
+.caution .label{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#92400e;margin-bottom:8px;}
+.caution p{color:var(--text2);font-size:13px;}
+
+.tbl-wrap{overflow-x:auto;margin:18px 0;border-radius:12px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;background:var(--bg);}
+thead tr{background:var(--teal-bg);}
+th{padding:11px 14px;text-align:left;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:11px 14px;font-size:12px;color:var(--text2);border-bottom:1px solid var(--border);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:var(--teal-bg);}
+td strong{color:var(--text);}
+.win{color:var(--green);font-weight:700;}
+.lose{color:var(--red);font-weight:700;}
+
+.interactive-label{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);background:var(--teal-bg);border:1px solid var(--teal-border);padding:4px 12px;border-radius:100px;margin-bottom:14px;}
+
+/* STRATEGY MAP */
+.strat-map{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:20px 0;}
+@media(max-width:600px){.strat-map{grid-template-columns:1fr;}}
+.sm-item{border-radius:14px;padding:18px;border:1px solid;cursor:pointer;transition:transform .2s,box-shadow .2s;}
+.sm-item:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.07);}
+.sm-item.bull{background:var(--green-bg);border-color:var(--green-border);}
+.sm-item.bear{background:var(--red-bg);border-color:var(--red-border);}
+.sm-item.neutral{background:var(--blue-bg);border-color:var(--blue-border);}
+.sm-item.hedge{background:var(--yellow-bg);border-color:var(--yellow-border);}
+.sm-icon{font-size:22px;margin-bottom:8px;}
+.sm-title{font-size:13px;font-weight:800;margin-bottom:4px;}
+.sm-item.bull .sm-title{color:var(--green);}
+.sm-item.bear .sm-title{color:var(--red);}
+.sm-item.neutral .sm-title{color:var(--blue);}
+.sm-item.hedge .sm-title{color:#92400e;}
+.sm-desc{font-size:11px;color:var(--text2);line-height:1.55;}
+.sm-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;}
+.sm-tag{font-size:10px;font-weight:600;padding:2px 8px;border-radius:100px;border:1px solid;}
+.sm-item.bull .sm-tag{background:rgba(27,122,61,.08);border-color:rgba(27,122,61,.3);color:var(--green);}
+.sm-item.bear .sm-tag{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.3);color:var(--red);}
+.sm-item.neutral .sm-tag{background:var(--blue-bg);border-color:var(--blue-border);color:var(--blue);}
+.sm-item.hedge .sm-tag{background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.3);color:#92400e;}
+
+/* SCENARIO GRID */
+.scen-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0;}
+@media(max-width:540px){.scen-grid{grid-template-columns:1fr;}}
+.scen{border-radius:12px;padding:14px;border:1px solid;}
+.scen.win{background:var(--green-bg);border-color:var(--green-border);}
+.scen.lose{background:var(--red-bg);border-color:var(--red-border);}
+.scen.neutral{background:var(--blue-bg);border-color:var(--blue-border);}
+.scen-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+.scen.win .scen-title{color:var(--green);}
+.scen.lose .scen-title{color:var(--red);}
+.scen.neutral .scen-title{color:var(--blue);}
+.scen p{font-size:12px;color:var(--text2);line-height:1.6;}
+
+/* SIM BOX */
+.sim-box{background:var(--bg3);border:1px solid var(--border);border-radius:18px;padding:24px;margin:18px 0;}
+.sim-box h3{font-size:14px;font-weight:800;color:var(--text);margin-bottom:4px;}
+.sim-sub{font-size:12px;color:var(--text2);margin-bottom:18px;}
+.sim-inputs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+@media(max-width:500px){.sim-inputs{grid-template-columns:1fr;}}
+.sim-field label{display:block;font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px;}
+.sim-field input,.sim-field select{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:9px;font-family:'Inter',sans-serif;font-size:14px;color:var(--text);outline:none;background:#fff;}
+.sim-field input:focus,.sim-field select:focus{border-color:var(--accent);}
+.sim-result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+@media(max-width:480px){.sim-result-grid{grid-template-columns:1fr 1fr;}}
+.sim-res{background:#fff;border:1px solid var(--border);border-radius:11px;padding:12px;text-align:center;}
+.sim-res-label{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:5px;}
+.sim-res-val{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;}
+.sim-res-val.g{color:var(--green);}
+.sim-res-val.r{color:var(--red);}
+.sim-res-val.b{color:var(--blue);}
+
+/* CHECKLIST */
+.checklist{display:flex;flex-direction:column;gap:8px;margin:16px 0;}
+.check-item{display:flex;align-items:flex-start;gap:12px;padding:12px 15px;border:1px solid var(--border);border-radius:11px;cursor:pointer;font-size:12px;color:var(--text2);line-height:1.6;transition:.2s;}
+.check-item:hover{background:var(--teal-bg);border-color:var(--teal-border);}
+.check-item.done{background:var(--green-bg);border-color:var(--green-border);}
+.check-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.check-bar-wrap{background:var(--bg3);border-radius:100px;height:7px;overflow:hidden;margin-top:12px;}
+.check-bar{height:100%;background:linear-gradient(90deg,var(--green),#34d399);border-radius:100px;transition:width .5s ease;}
+.check-label{font-size:11px;color:var(--text2);margin-top:6px;text-align:center;}
+
+/* QUIZ */
+.quiz-box{background:var(--bg3);border:1px solid var(--border);border-radius:18px;padding:24px;margin:20px 0;}
+.qpb{height:4px;background:var(--border);border-radius:100px;margin-bottom:20px;overflow:hidden;}
+.qpf{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:100px;transition:width .4s ease;}
+.q-counter{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+.q-text{font-size:15px;font-weight:700;color:var(--text);margin-bottom:18px;line-height:1.5;}
+.q-opts{display:flex;flex-direction:column;gap:8px;}
+.q-opt{padding:11px 15px;border:2px solid var(--border);border-radius:11px;cursor:pointer;font-size:13px;color:var(--text2);background:#fff;text-align:left;font-family:'Inter',sans-serif;transition:.2s;}
+.q-opt:hover:not(.disabled){border-color:var(--accent);color:var(--text);}
+.q-opt.correct{border-color:var(--green);background:var(--green-bg);color:var(--green);font-weight:700;}
+.q-opt.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red);}
+.q-opt.disabled{cursor:default;}
+.q-expl{margin-top:11px;padding:11px 15px;border-radius:10px;font-size:12px;line-height:1.7;display:none;}
+.q-expl.show{display:block;}
+.q-expl.ok{background:var(--green-bg);color:#065f46;border:1px solid var(--green-border);}
+.q-expl.ko{background:var(--red-bg);color:#991b1b;border:1px solid var(--red-border);}
+.q-nav{display:flex;justify-content:flex-end;margin-top:14px;}
+.q-btn{padding:9px 22px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:100px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
+.q-btn:disabled{opacity:.4;cursor:default;}
+.q-score{text-align:center;padding:24px 0;}
+.q-score .sn{font-family:'Playfair Display',serif;font-size:60px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.q-score .sl{font-size:13px;color:var(--text2);margin-top:6px;}
+.q-score .sm{font-size:14px;font-weight:600;color:var(--text);margin:12px 0 18px;}
+.q-restart{padding:10px 24px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:100px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
+
+/* NEXT */
+.next-section{padding:72px 24px;background:linear-gradient(135deg,#022c22,#064e3b,#022c22);text-align:center;position:relative;overflow:hidden;}
+.next-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(5,150,105,.1),transparent);}
+.next-inner{position:relative;z-index:1;max-width:560px;margin:0 auto;}
+.next-label{font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:16px;}
+.next-title{font-family:'Playfair Display',serif;font-size:clamp(24px,5vw,38px);font-weight:900;color:#fff;margin-bottom:12px;line-height:1.2;}
+.next-sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:24px;line-height:1.7;}
+.next-topics{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+.next-topic{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.7);padding:5px 13px;border-radius:100px;font-size:11px;font-weight:600;}
+
+.footer{background:var(--bg2);border-top:1px solid var(--border);padding:52px 24px;text-align:center;}
+.footer-logo{font-size:12px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;padding-right:4px;}
+.footer-logo .passe{color:#2D2D2D;}
+.footer-logo .go{color:#1B7A3D;}
+.footer p{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.disclaimer{max-width:580px;margin:18px auto 0;padding:13px 17px;background:rgba(0,0,0,.025);border:1px solid var(--border);border-radius:11px;font-size:11px;color:var(--muted);}
+
+@media(max-width:600px){.section-header{flex-direction:column;gap:6px;}.section-num{font-size:44px;}}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<nav>
+  <div class="nav-logo"><span class="passe">Passe</span><span class="go">Go</span></div>
+  <div class="nav-badge">Vol. 3 · Les stratégies</div>
+</nav>
+
+<!-- COVER -->
+<section class="cover">
+  <div class="cover-bg"></div><div class="grid-bg"></div>
+  <div class="orb orb1"></div><div class="orb orb2"></div>
+  <div class="cover-series">Série Options · Volume 3 sur 4</div>
+  <div class="cover-logo">
+    <div class="cover-logo-inner"><span class="passe">Passe</span><span class="go">Go</span></div>
+  </div>
+  <h1>Les<br>stratégies</h1>
+  <div class="cover-vol">Maîtriser les options — Volume 3 sur 4</div>
+  <p class="cover-sub">Covered call, Protective Put, Collar, Spreads, Straddles & Butterflies — avec exemples chiffrés</p>
+  <div class="cover-tags">
+    <span class="cover-tag">Covered Call</span>
+    <span class="cover-tag">Protective Put</span>
+    <span class="cover-tag">Collar</span>
+    <span class="cover-tag">Bull & Bear Spread</span>
+    <span class="cover-tag">Straddle & Strangle</span>
+    <span class="cover-tag">Butterfly</span>
+  </div>
+  <div class="cover-meta">21 FÉVRIER 2026 · BUREAU DES SIGNAUX · PASSEGO</div>
+  <div class="scroll-ind"><span>Commencer</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- SERIE MAP -->
+<section class="serie-section">
+  <div class="inner">
+    <div class="section-label reveal">La série</div>
+    <div class="serie-grid stagger">
+      <div class="serie-item done"><div class="serie-num">Vol. 1</div><h4>Les fondations</h4><p>Call, Put, Strike, Premium, ITM/OTM.</p></div>
+      <div class="serie-item done"><div class="serie-num">Vol. 2</div><h4>Temps & volatilité</h4><p>Theta, IV, IV Crush, Grecques.</p></div>
+      <div class="serie-item active"><div class="active-tag">Ici</div><div class="serie-num">Vol. 3</div><h4>Les stratégies</h4><p>Covered call, spreads, straddles...</p></div>
+      <div class="serie-item"><div class="serie-num">Vol. 4</div><h4>Application réelle</h4><p>Regime Radar, risk management.</p></div>
+    </div>
+    <div class="section-label reveal" style="margin-top:40px;">Choisissez votre posture</div>
+    <div class="strat-map stagger">
+      <div class="sm-item bull"><div class="sm-icon">📈</div><div class="sm-title">Haussier</div><div class="sm-desc">Vous pensez que l'action va monter. Stratégies pour capturer la hausse.</div><div class="sm-tags"><span class="sm-tag">Call acheté</span><span class="sm-tag">Bull Call Spread</span><span class="sm-tag">Covered Call</span></div></div>
+      <div class="sm-item bear"><div class="sm-icon">📉</div><div class="sm-title">Baissier</div><div class="sm-desc">Vous pensez que l'action va descendre. Protection ou profit à la baisse.</div><div class="sm-tags"><span class="sm-tag">Put acheté</span><span class="sm-tag">Bear Put Spread</span><span class="sm-tag">Protective Put</span></div></div>
+      <div class="sm-item neutral"><div class="sm-icon">↔️</div><div class="sm-title">Mouvement attendu</div><div class="sm-desc">Vous ne savez pas la direction, mais anticipez un gros mouvement.</div><div class="sm-tags"><span class="sm-tag">Straddle</span><span class="sm-tag">Strangle</span></div></div>
+      <div class="sm-item hedge"><div class="sm-icon">🛡️</div><div class="sm-title">Protection & Revenu</div><div class="sm-desc">Vous détenez des actions et voulez vous protéger ou générer du revenu.</div><div class="sm-tags"><span class="sm-tag">Collar</span><span class="sm-tag">Butterfly</span><span class="sm-tag">Calendar</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- S1 COVERED CALL -->
+<section id="s1" class="content-section">
+  <div class="inner">
+    <div class="section-header">
+      <div class="section-num reveal">01</div>
+      <div class="section-head-text reveal"><div class="section-label">Stratégie 1</div><h2>Le Covered Call</h2><div class="en">Generate Income on Stocks You Own</div></div>
+    </div>
+    <div class="card reveal">
+      <div class="card-title">🏠 L'analogie du propriétaire</div>
+      <p>Vous possédez un appartement. Au lieu de le laisser vide, vous le louez. Le locataire vous paie un loyer mensuel. Si à la fin du bail il veut acheter — vous lui vendez au prix convenu. Sinon, vous gardez le loyer <strong>et</strong> l'appartement.</p>
+      <p>Le Covered Call, c'est exactement ça : vous possédez 100 actions, vous <strong>vendez un Call</strong> dessus, vous encaissez le premium. Si l'action ne dépasse pas le strike, vous gardez le premium ET vos actions. Si elle dépasse, vous vendez vos actions au strike — et vous gardez quand même le premium.</p>
+    </div>
+    <div class="principle reveal">
+      <div class="label">📐 La mécanique</div>
+      <p><strong>Condition :</strong> Vous détenez 100 actions (ou plus, par multiple de 100)<br>
+      <strong>Action :</strong> Vous vendez 1 Call par tranche de 100 actions<br>
+      <strong>Résultat :</strong> Vous encaissez le premium immédiatement — quoi qu'il arrive</p>
+    </div>
+    <div class="interactive-label reveal">🧮 Simulateur — Covered Call</div>
+    <div class="sim-box reveal">
+      <h3>Calculez votre revenu et vos scénarios</h3>
+      <p class="sim-sub">Entrez les paramètres de votre position pour voir tous les scénarios en temps réel.</p>
+      <div class="sim-inputs">
+        <div class="sim-field"><label>Prix d'achat de vos actions ($)</label><input type="number" id="cc_cost" value="42" step="0.5" oninput="ccUpdate()"></div>
+        <div class="sim-field"><label>Strike du Call vendu ($)</label><input type="number" id="cc_strike" value="45" step="0.5" oninput="ccUpdate()"></div>
+        <div class="sim-field"><label>Premium reçu ($ / action)</label><input type="number" id="cc_prem" value="1.30" step="0.05" oninput="ccUpdate()"></div>
+        <div class="sim-field"><label>Expiration (jours)</label><input type="number" id="cc_days" value="30" oninput="ccUpdate()"></div>
+      </div>
+      <div class="sim-result-grid" id="cc_results"></div>
+    </div>
+    <div class="scen-grid reveal">
+      <div class="scen win"><div class="scen-title">✅ Scénario idéal</div><p>L'action reste <strong>sous le strike</strong> à l'expiration. Le Call expire sans valeur. Vous gardez le premium <strong>ET</strong> vos actions. Recommencez le mois suivant.</p></div>
+      <div class="scen neutral"><div class="scen-title">📋 Scénario acceptable</div><p>L'action dépasse le strike. Vos actions sont <strong>appelées</strong> à 45 $. Vous vendez à 45 $ + gardez le premium. Vous avez manqué la hausse au-dessus du strike.</p></div>
+    </div>
+    <div class="tip reveal"><div class="label">⚡ La règle d'or du Covered Call</div><p>Ne vendez jamais un Covered Call sur une action que vous n'êtes pas prêt à vendre. Si l'action dépasse le strike, vous <strong>devez</strong> vendre. Choisissez un strike à 5–10 % au-dessus du prix actuel pour conserver une marge de hausse.</p></div>
+    <div class="warning reveal"><div class="label">⚠️ Le risque caché</div><p>Le Covered Call <strong>ne protège pas</strong> à la baisse. Si l'action chute de 42 $ à 25 $, vous perdez 17 $ par action. Le premium de 1,30 $ amortit légèrement, mais ne protège pas. Pour ça, il faut le Collar (stratégie 3).</p></div>
+  </div>
+</section>
+
+<!-- S2 PROTECTIVE PUT -->
+<section id="s2" class="content-section">
+  <div class="inner">
+    <div class="section-header">
+      <div class="section-num reveal">02</div>
+      <div class="section-head-text reveal"><div class="section-label">Stratégie 2</div><h2>Le Protective Put</h2><div class="en">Portfolio Insurance</div></div>
+    </div>
+    <div class="card reveal">
+      <div class="card-title">🏥 L'analogie de l'assurance</div>
+      <p>Vous avez une voiture valant 30 000 $. Vous payez 1 500 $ par an pour l'assurer. Si rien n'arrive, vous « perdez » votre prime. Mais si vous avez un accident, vous êtes protégé. <strong>Le Protective Put, c'est l'assurance de vos actions.</strong></p>
+      <p>Vous détenez 100 actions. Vous achetez un Put. Si l'action chute sous le strike, votre Put vous permet de vendre à ce prix — peu importe jusqu'où l'action a chuté. Si l'action monte, votre Put expire sans valeur, mais vos actions valent plus.</p>
+    </div>
+    <div class="interactive-label reveal">🛡️ Simulateur — Protective Put</div>
+    <div class="sim-box reveal">
+      <h3>Calculez votre protection</h3>
+      <p class="sim-sub">Voyez exactement combien vous coûte la protection et ce qu'elle vous sauve dans chaque scénario.</p>
+      <div class="sim-inputs">
+        <div class="sim-field"><label>Prix actuel de l'action ($)</label><input type="number" id="pp_price" value="42" step="0.5" oninput="ppUpdate()"></div>
+        <div class="sim-field"><label>Strike du Put acheté ($)</label><input type="number" id="pp_strike" value="40" step="0.5" oninput="ppUpdate()"></div>
+        <div class="sim-field"><label>Premium payé ($ / action)</label><input type="number" id="pp_prem" value="1.80" step="0.05" oninput="ppUpdate()"></div>
+        <div class="sim-field"><label>Prix de l'action à l'expiration ($)</label><input type="number" id="pp_final" value="32" step="0.5" oninput="ppUpdate()"></div>
+      </div>
+      <div class="sim-result-grid" id="pp_results"></div>
+    </div>
+    <div class="scen-grid reveal">
+      <div class="scen win"><div class="scen-title">🛡️ Protection activée</div><p>L'action chute sous le strike. Votre Put vous permet de vendre à 40 $ malgré la chute. La perte est <strong>plafonnée</strong> au coût de l'assurance.</p></div>
+      <div class="scen lose"><div class="scen-title">💸 Assurance inutilisée</div><p>L'action monte ou reste stable. Le Put expire sans valeur. Vous perdez le premium — exactement comme une assurance auto quand vous n'avez pas d'accident. <strong>C'est le bon scénario.</strong></p></div>
+    </div>
+    <div class="principle reveal"><div class="label">💡 Notre approche chez PasseGo</div><p>On traite les options comme des primes d'assurance — <strong>jamais comme du levier spéculatif</strong>. Si on perd toute la prime, c'est un coût acceptable. On n'achète pas des Puts pour s'enrichir si l'action chute — on les achète pour <strong>dormir en paix</strong> quand on traverse une zone de turbulence macro.</p></div>
+  </div>
+</section>
+
+<!-- S3 COLLAR -->
+<section id="s3" class="content-section">
+  <div class="inner">
+    <div class="section-header">
+      <div class="section-num reveal">03</div>
+      <div class="section-head-text reveal"><div class="section-label">Stratégie 3</div><h2>Le Collar</h2><div class="en">The Zero-Cost Hedge</div></div>
+    </div>
+    <div class="card reveal">
+      <div class="card-title">🔒 L'analogie du corridor</div>
+      <p>Imaginez que vous avancez dans un couloir. À gauche, un mur vous empêche de trop souffrir si vous trébuchez. À droite, un plafond limite jusqu'où vous pouvez sauter. <strong>Vous évoluez dans un corridor.</strong></p>
+      <p>Le Collar combine le Covered Call et le Protective Put en une seule stratégie : vous vendez un Call (vous plafonnez vos gains) pour <strong>financer</strong> l'achat d'un Put (vous planchez vos pertes). Résultat : une protection quasi gratuite.</p>
+    </div>
+    <div class="tbl-wrap reveal">
+      <table>
+        <thead><tr><th>Composante</th><th>Action</th><th>Résultat</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Actions détenues</strong></td><td>Déjà en portefeuille</td><td>Participation à la hausse jusqu'au strike Call</td></tr>
+          <tr><td><strong>Covered Call vendu</strong></td><td>Vendre Call strike haut</td><td>Encaisser premium → financer le Put</td></tr>
+          <tr><td><strong>Protective Put acheté</strong></td><td>Acheter Put strike bas</td><td>Protection à la baisse sous le strike Put</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="interactive-label reveal">🔒 Simulateur — Collar</div>
+    <div class="sim-box reveal">
+      <h3>Construisez votre corridor de protection</h3>
+      <p class="sim-sub">Le Collar idéal est « zéro coût » — le premium du Call vendu finance le Put acheté.</p>
+      <div class="sim-inputs">
+        <div class="sim-field"><label>Prix actuel de l'action ($)</label><input type="number" id="col_price" value="50" step="0.5" oninput="colUpdate()"></div>
+        <div class="sim-field"><label>Strike du Put acheté ($)</label><input type="number" id="col_put_strike" value="47" step="0.5" oninput="colUpdate()"></div>
+        <div class="sim-field"><label>Premium Put payé ($)</label><input type="number" id="col_put_prem" value="1.50" step="0.05" oninput="colUpdate()"></div>
+        <div class="sim-field"><label>Strike du Call vendu ($)</label><input type="number" id="col_call_strike" value="54" step="0.5" oninput="colUpdate()"></div>
+        <div class="sim-field"><label>Premium Call reçu ($)</label><input type="number" id="col_call_prem" value="1.40" step="0.05" oninput="colUpdate()"></div>
+      </div>
+      <div class="sim-result-grid" id="col_results"></div>
+      <div id="col_verdict" style="margin-top:14px;padding:12px 16px;border-radius:10px;font-size:13px;font-weight:600;"></div>
+    </div>
+    <div class="tip reveal"><div class="label">🎯 Quand utiliser le Collar</div><p>Le Collar est parfait pour les <strong>positions à bêta élevé</strong> avant une période incertaine (earnings, événement macro, transition de régime). Vous conservez la participation à la hausse jusqu'au strike Call, tout en étant protégé sous le strike Put — souvent à coût nul ou quasi nul.</p></div>
+  </div>
+</section>
+
+<!-- S4 SPREADS -->
+<section id="s4" class="content-section">
+  <div class="inner">
+    <div class="section-header">
+      <div class="section-num reveal">04</div>
+      <div class="section-head-text reveal"><div class="section-label">Stratégie 4</div><h2>Les Spreads</h2><div class="en">Bull Call Spread & Bear Put Spread</div></div>
+    </div>
+    <div class="card reveal">
+      <div class="card-title">✂️ Le principe du Spread</div>
+      <p>Un spread = acheter une option ET vendre une autre sur le même titre, même expiration, strike différent. Le premium reçu sur la vente <strong>réduit le coût</strong> de l'achat. Vous échangez un gain illimité contre un coût réduit et un risque plafonné des deux côtés. <strong>C'est la stratégie pour quand vous avez une conviction directionnelle modérée.</strong></p>
+    </div>
+    <div class="reveal">
+      <div style="display:flex;gap:0;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:20px;background:var(--bg3);">
+        <button id="spreadTab1" onclick="showSpread('bull')" style="flex:1;padding:10px;font-size:12px;font-weight:700;border:none;cursor:pointer;font-family:'Inter',sans-serif;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;">📈 Bull Call Spread</button>
+        <button id="spreadTab2" onclick="showSpread('bear')" style="flex:1;padding:10px;font-size:12px;font-weight:700;border:none;cursor:pointer;font-family:'Inter',sans-serif;background:transparent;color:var(--text2);">📉 Bear Put Spread</button>
+      </div>
+      <div id="spreadContent"></div>
+    </div>
+    <div class="interactive-label reveal" style="margin-top:24px;">🧮 Simulateur — Spread</div>
+    <div class="sim-box reveal">
+      <h3>Calculez votre spread</h3>
+      <p class="sim-sub">Bull Call Spread ou Bear Put Spread — les mêmes calculs, directions opposées.</p>
+      <div class="sim-inputs">
+        <div class="sim-field"><label>Type</label>
+          <select id="sp_type" onchange="spUpdate()">
+            <option value="bull">Bull Call Spread (haussier)</option>
+            <option value="bear">Bear Put Spread (baissier)</option>
+          </select>
+        </div>
+        <div class="sim-field"><label>Prix actuel de l'action ($)</label><input type="number" id="sp_price" value="30" step="0.5" oninput="spUpdate()"></div>
+        <div class="sim-field"><label>Strike acheté ($)</label><input type="number" id="sp_buy" value="30" step="0.5" oninput="spUpdate()"></div>
+        <div class="sim-field"><label>Strike vendu ($)</label><input type="number" id="sp_sell" value="34" step="0.5" oninput="spUpdate()"></div>
+        <div class="sim-field"><label>Premium acheté ($)</label><input type="number" id="sp_prem_buy" value="1.55" step="0.05" oninput="spUpdate()"></div>
+        <div class="sim-field"><label>Premium vendu ($)</label><input type="number" id="sp_prem_sell" value="0.75" step="0.05" oninput="spUpdate()"></div>
+      </div>
+      <div class="sim-result-grid" id="sp_results"></div>
+    </div>
+    <div class="tbl-wrap reveal">
+      <table>
+        <thead><tr><th>—</th><th>Call / Put acheté</th><th>Call / Put vendu</th><th>Résultat net</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Coût</strong></td><td>Payez le premium</td><td>Recevez le premium</td><td>Coût net réduit ✅</td></tr>
+          <tr><td><strong>Gain max</strong></td><td>Illimité (seul)</td><td>Limité (combiné)</td><td>Plafonné au spread ⚠️</td></tr>
+          <tr><td><strong>Risque max</strong></td><td>Premium total</td><td>—</td><td>Limité au coût net ✅</td></tr>
+          <tr><td><strong>Breakeven</strong></td><td colspan="3">Strike bas + coût net (Bull) / Strike haut − coût net (Bear)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- S5 STRADDLE STRANGLE -->
+<section id="s5" class="content-section">
+  <div class="inner">
+    <div class="section-header">
+      <div class="section-num reveal">05</div>
+      <div class="section-head-text reveal"><div class="section-label">Stratégie 5</div><h2>Straddle & Strangle</h2><div class="en">Betting on Movement, Not Direction</div></div>
+    </div>
+    <div class="card reveal">
+      <div class="card-title">💣 Le pari sur le mouvement</div>
+      <p>Parfois vous êtes convaincu qu'un titre va <strong>bouger énormément</strong> — mais vous ne savez pas dans quelle direction. Avant une décision de la Fed, un procès, un vote réglementaire. Le Straddle et le Strangle vous permettent de profiter du mouvement <strong>dans les deux sens</strong>.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:20px 0;" class="stagger">
+      <div style="background:var(--blue-bg);border:1px solid var(--blue-border);border-radius:16px;padding:20px;">
+        <div style="font-size:24px;margin-bottom:10px;">🎯</div>
+        <div style="font-size:14px;font-weight:800;color:var(--blue);margin-bottom:6px;">STRADDLE</div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:12px;">Acheter Call ATM + Put ATM (même strike)</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.65;">Plus cher car les deux options sont ATM. Profitable si l'action bouge <strong>plus que le coût total</strong> dans un sens ou l'autre.</div>
+      </div>
+      <div style="background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.3);border-radius:16px;padding:20px;">
+        <div style="font-size:24px;margin-bottom:10px;">🪤</div>
+        <div style="font-size:14px;font-weight:800;color:#7c3aed;margin-bottom:6px;">STRANGLE</div>
+        <div style="font-size:11px;color:var(--text2);margin-bottom:12px;">Acheter Call OTM + Put OTM (strikes différents)</div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.65;">Moins cher mais nécessite un mouvement <strong>encore plus grand</strong> pour être profitable. Rapport risque/récompense plus large.</div>
+      </div>
+    </div>
+    <div class="interactive-label reveal">💣 Simulateur — Straddle</div>
+    <div class="sim-box reveal">
+      <h3>Calculez votre seuil de rentabilité</h3>
+      <p class="sim-sub">Pour un Straddle, vous avez besoin que l'action bouge suffisamment dans un sens ou l'autre pour dépasser votre coût total.</p>
+      <div class="sim-inputs">
+        <div class="sim-field"><label>Prix actuel / Strike ATM ($)</label><input type="number" id="str_price" value="42" step="0.5" oninput="strUpdate()"></div>
+        <div class="sim-field"><label>Premium Call ATM ($)</label><input type="number" id="str_call" value="2.20" step="0.05" oninput="strUpdate()"></div>
+        <div class="sim-field"><label>Premium Put ATM ($)</label><input type="number" id="str_put" value="2.10" step="0.05" oninput="strUpdate()"></div>
+        <div class="sim-field"><label>Prix du titre à l'expiration ($)</label><input type="number" id="str_final" value="50" step="0.5" oninput="strUpdate()"></div>
+      </div>
+      <div class="sim-result-grid" id="str_results"></div>
+    </div>
+    <div class="warning reveal"><div class="label">⚠️ Le danger du Straddle autour des earnings</div><p>C'est tentant d'acheter un Straddle avant les earnings — « je ne sais pas la direction mais ça va bouger ! » Le problème : <strong>l'Expected Move est déjà intégré dans le premium</strong>. Vous payez souvent trop cher. Pour gagner, l'action doit bouger <strong>plus</strong> que ce que le marché anticipait. Rare.</p></div>
+    <div class="tip reveal"><div class="label">💡 Quand le Straddle fonctionne vraiment</div><p>Quand l'IV est <strong>basse</strong> (IV Rank &lt; 30 %) et qu'un événement catalyseur est imminent. Vous achetez la volatilité au rabais avant qu'elle n'explose. C'est l'inverse de l'IV Crush — ici vous <strong>profitez</strong> du spike d'IV.</p></div>
+  </div>
+</section>
+
+<!-- S6 BUTTERFLY + CALENDAR -->
+<section id="s6" class="content-section">
+  <div class="inner">
+    <div class="section-header">
+      <div class="section-num reveal">06</div>
+      <div class="section-head-text reveal"><div class="section-label">Stratégie 6</div><h2>Butterfly & Calendar Spread</h2><div class="en">Surgical Precision Strategies</div></div>
+    </div>
+    <div class="card reveal">
+      <div class="card-title">🦋 Le Butterfly — Parier sur la stabilité</div>
+      <p>Vous pensez que l'action va rester <strong>stable autour d'un prix précis</strong>. Le Butterfly combine trois strikes pour créer une position qui gagne si l'action expire exactement au strike central.</p>
+      <p style="margin-top:10px;"><strong>Construction :</strong> Acheter 1 Call bas strike + Vendre 2 Calls strike central + Acheter 1 Call strike haut. Coût net très faible. Gain maximal si l'action expire exactement au strike du milieu.</p>
+    </div>
+    <div class="tbl-wrap reveal">
+      <table>
+        <thead><tr><th>Exemple — LASR à 30 $</th><th>Action</th><th>Premium</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Call strike 28 $ (bas)</strong></td><td>Acheter 1</td><td>Payer 2,80 $</td></tr>
+          <tr><td><strong>Call strike 30 $ (centre)</strong></td><td>Vendre 2</td><td>Recevoir 2 × 1,55 $ = 3,10 $</td></tr>
+          <tr><td><strong>Call strike 32 $ (haut)</strong></td><td>Acheter 1</td><td>Payer 0,75 $</td></tr>
+          <tr><td><strong>Coût net total</strong></td><td>—</td><td><span class="win">0,45 $ (45 $ / contrat)</span></td></tr>
+          <tr><td><strong>Gain max (si LASR = 30 $ à expiration)</strong></td><td>—</td><td><span class="win">1,55 $ (155 $ / contrat)</span></td></tr>
+          <tr><td><strong>Perte max</strong></td><td>—</td><td><span class="lose">0,45 $ (45 $ / contrat)</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card reveal" style="margin-top:20px;">
+      <div class="card-title">📅 Le Calendar Spread — Profiter du Theta différentiel</div>
+      <p>Vous vendez une option à <strong>courte échéance</strong> et achetez la même option à <strong>longue échéance</strong>. L'option courte perd sa valeur temps beaucoup plus vite. Vous profitez de la <strong>différence de Theta</strong> entre les deux expirations.</p>
+      <p style="margin-top:10px;"><strong>Exemple :</strong> Vendre un Call à 30 jours (Theta élevé) + Acheter un Call à 90 jours (Theta plus faible). Net cost faible. Si l'action reste stable, le Call vendu s'effondre plus vite que le Call acheté.</p>
+    </div>
+    <div class="tbl-wrap reveal">
+      <table>
+        <thead><tr><th>Stratégie</th><th>Conviction</th><th>IV idéale</th><th>Coût</th><th>Gain max</th><th>Risque max</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Covered Call</strong></td><td>Neutre → légère hausse</td><td>Élevée</td><td>0 $</td><td>Premium + hausse jusqu'au strike</td><td>Baisse de l'action</td></tr>
+          <tr><td><strong>Protective Put</strong></td><td>Haussier mais prudent</td><td>Basse</td><td>Premium payé</td><td>Illimité (actions)</td><td>Premium seulement</td></tr>
+          <tr><td><strong>Collar</strong></td><td>Neutre — protection</td><td>Élevée</td><td>≈ 0 $</td><td>Hausse jusqu'au Call</td><td>Baisse jusqu'au Put</td></tr>
+          <tr><td><strong>Bull Call Spread</strong></td><td>Haussier modéré</td><td>Élevée</td><td>Débit net réduit</td><td>Spread − coût</td><td>Coût net</td></tr>
+          <tr><td><strong>Bear Put Spread</strong></td><td>Baissier modéré</td><td>Élevée</td><td>Débit net réduit</td><td>Spread − coût</td><td>Coût net</td></tr>
+          <tr><td><strong>Straddle</strong></td><td>Gros mouvement attendu</td><td>Basse</td><td>2 premiums (cher)</td><td>Illimité</td><td>2 premiums</td></tr>
+          <tr><td><strong>Butterfly</strong></td><td>Stabilité autour d'un prix</td><td>Élevée</td><td>Très faible</td><td>Faible mais ratio élevé</td><td>Coût net</td></tr>
+          <tr><td><strong>Calendar Spread</strong></td><td>Stable à court terme</td><td>Basse</td><td>Faible</td><td>Différentiel Theta</td><td>Coût net</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- RECAP -->
+<section id="recap" class="content-section">
+  <div class="inner">
+    <div class="section-header">
+      <div class="section-num reveal">✓</div>
+      <div class="section-head-text reveal"><div class="section-label">Résumé & Quiz</div><h2>Votre aide-mémoire</h2><div class="en">Key Takeaways & Final Quiz</div></div>
+    </div>
+    <div class="interactive-label reveal">✅ Checklist — Choisir la bonne stratégie</div>
+    <div class="check-bar-wrap reveal"><div class="check-bar" id="checkBar" style="width:0%"></div></div>
+    <div class="check-label reveal" id="checkLabel">0 / 7 concepts maîtrisés</div>
+    <div class="checklist stagger" id="checkList">
+      <div class="check-item" data-i="0"><span class="check-icon">⬜</span><span><strong>Covered Call :</strong> Je possède 100 actions → je vends un Call au-dessus du marché → j'encaisse le premium chaque mois.</span></div>
+      <div class="check-item" data-i="1"><span class="check-icon">⬜</span><span><strong>Protective Put :</strong> Je possède des actions et veux me protéger → j'achète un Put comme assurance → ma perte est plafonnée.</span></div>
+      <div class="check-item" data-i="2"><span class="check-icon">⬜</span><span><strong>Collar :</strong> Je vends un Call (finance) + j'achète un Put (protège) → protection quasi gratuite avec corridor de résultats.</span></div>
+      <div class="check-item" data-i="3"><span class="check-icon">⬜</span><span><strong>Bull Call Spread :</strong> Conviction haussière modérée → acheter Call bas strike + vendre Call haut → coût réduit, gain plafonné.</span></div>
+      <div class="check-item" data-i="4"><span class="check-icon">⬜</span><span><strong>Bear Put Spread :</strong> Conviction baissière modérée → acheter Put haut strike + vendre Put bas → même logique, direction inverse.</span></div>
+      <div class="check-item" data-i="5"><span class="check-icon">⬜</span><span><strong>Straddle/Strangle :</strong> Gros mouvement attendu mais direction inconnue → acheter Call + Put → profitable si l'action bouge plus que le coût total.</span></div>
+      <div class="check-item" data-i="6"><span class="check-icon">⬜</span><span><strong>Butterfly :</strong> Action stable attendue → 3 strikes, faible coût → gain max si le titre expire exactement au strike central.</span></div>
+    </div>
+    <div class="interactive-label reveal" style="margin-top:36px;">🧠 Quiz final — Vol. 3</div>
+    <div class="quiz-box reveal">
+      <div class="qpb"><div class="qpf" id="qFill" style="width:0%"></div></div>
+      <div id="quizContent"></div>
+    </div>
+  </div>
+</section>
+
+<!-- NEXT -->
+<section class="next-section">
+  <div class="next-inner">
+    <div class="next-label">La suite · Volume 4 sur 4</div>
+    <div class="next-title">Application réelle</div>
+    <div class="next-sub">Comment intégrer les options dans un portefeuille selon les régimes du Regime Radar — et éviter les erreurs qui coûtent le plus cher.</div>
+    <div class="next-topics">
+      <span class="next-topic">Regime Radar & options</span>
+      <span class="next-topic">Risk management</span>
+      <span class="next-topic">Erreurs de débutant</span>
+      <span class="next-topic">Checklist complète</span>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-logo"><span class="passe">Passe</span><span class="go">Go</span></div>
+  <p>Maîtriser les options — Volume 3 · 21 février 2026</p>
+  <div class="disclaimer">⚠️ Ce document est produit à des fins éducatives et ne constitue pas un conseil financier. Les options comportent des risques importants et ne conviennent pas à tous les investisseurs.</div>
+</footer>
+
+<script>
+const progressBar=document.getElementById('progress');
+window.addEventListener('scroll',()=>{progressBar.style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%';});
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target);}});},{threshold:0.08});
+document.querySelectorAll('.reveal,.stagger').forEach(el=>obs.observe(el));
+
+const f2=n=>(+n).toFixed(2);
+const fDollar=n=>`${n>=0?'+':'-'}${Math.abs(+n).toFixed(0)} $`;
+
+function ccUpdate(){
+  const cost=+document.getElementById('cc_cost').value||42;
+  const strike=+document.getElementById('cc_strike').value||45;
+  const prem=+document.getElementById('cc_prem').value||1.30;
+  const days=+document.getElementById('cc_days').value||30;
+  const maxGain=(strike-cost+prem)*100;
+  const breakeven=cost-prem;
+  const annualReturn=(prem/cost)*(365/days)*100;
+  const monthlyReturn=(prem/cost)*100;
+  document.getElementById('cc_results').innerHTML=`
+    <div class="sim-res"><div class="sim-res-label">Premium encaissé</div><div class="sim-res-val b">${(prem*100).toFixed(0)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Gain max</div><div class="sim-res-val g">${maxGain.toFixed(0)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Seuil protection</div><div class="sim-res-val b">${f2(breakeven)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Rendement période</div><div class="sim-res-val g">${monthlyReturn.toFixed(1)} %</div></div>
+    <div class="sim-res"><div class="sim-res-label">Rendement annualisé</div><div class="sim-res-val g">${annualReturn.toFixed(1)} %</div></div>
+    <div class="sim-res"><div class="sim-res-label">Hausse avant blocage</div><div class="sim-res-val b">${((strike-cost)/cost*100).toFixed(1)} %</div></div>`;
+}
+ccUpdate();
+
+function ppUpdate(){
+  const price=+document.getElementById('pp_price').value||42;
+  const strike=+document.getElementById('pp_strike').value||40;
+  const prem=+document.getElementById('pp_prem').value||1.80;
+  const final=+document.getElementById('pp_final').value||32;
+  const withoutPut=(final-price)*100;
+  const putValue=Math.max(0,strike-final)*100;
+  const withPut=withoutPut+putValue-(prem*100);
+  const saved=withPut-withoutPut;
+  const maxLoss=(price-strike+prem)*100;
+  document.getElementById('pp_results').innerHTML=`
+    <div class="sim-res"><div class="sim-res-label">Coût assurance</div><div class="sim-res-val r">${(prem*100).toFixed(0)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Sans Put</div><div class="sim-res-val ${withoutPut>=0?'g':'r'}">${fDollar(withoutPut)}</div></div>
+    <div class="sim-res"><div class="sim-res-label">Avec Put</div><div class="sim-res-val ${withPut>=0?'g':'r'}">${fDollar(withPut)}</div></div>
+    <div class="sim-res"><div class="sim-res-label">Économie</div><div class="sim-res-val ${saved>=0?'g':'r'}">${fDollar(saved)}</div></div>
+    <div class="sim-res"><div class="sim-res-label">Perte max</div><div class="sim-res-val r">${maxLoss.toFixed(0)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Protection activée</div><div class="sim-res-val b">${final<strike?'✅ OUI':'❌ NON'}</div></div>`;
+}
+ppUpdate();
+
+function colUpdate(){
+  const price=+document.getElementById('col_price').value||50;
+  const putStrike=+document.getElementById('col_put_strike').value||47;
+  const putPrem=+document.getElementById('col_put_prem').value||1.50;
+  const callStrike=+document.getElementById('col_call_strike').value||54;
+  const callPrem=+document.getElementById('col_call_prem').value||1.40;
+  const netCost=(putPrem-callPrem)*100;
+  const maxGain=(callStrike-price)*100-netCost;
+  const maxLoss=(price-putStrike)*100+netCost;
+  const corridor=callStrike-putStrike;
+  document.getElementById('col_results').innerHTML=`
+    <div class="sim-res"><div class="sim-res-label">Coût net</div><div class="sim-res-val ${netCost<=0?'g':'r'}">${netCost<=0?'+'+Math.abs(netCost).toFixed(0):'-'+netCost.toFixed(0)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Gain max</div><div class="sim-res-val g">${maxGain.toFixed(0)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Perte max</div><div class="sim-res-val r">${maxLoss.toFixed(0)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Plancher (Put)</div><div class="sim-res-val b">${putStrike} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Plafond (Call)</div><div class="sim-res-val b">${callStrike} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Corridor</div><div class="sim-res-val b">${corridor} $</div></div>`;
+  const v=document.getElementById('col_verdict');
+  if(netCost<=10&&netCost>=-10){v.style.cssText='margin-top:14px;padding:12px 16px;border-radius:10px;font-size:13px;font-weight:600;background:var(--green-bg);border:1px solid var(--green-border);color:#065f46;';v.textContent='✅ Collar quasi zéro coût — protection presque gratuite !';}
+  else if(netCost>10){v.style.cssText='margin-top:14px;padding:12px 16px;border-radius:10px;font-size:13px;font-weight:600;background:var(--yellow-bg);border:1px solid var(--yellow-border);color:#92400e;';v.textContent=`⚠️ Collar à débit de ${netCost.toFixed(0)} $. Ajustez les strikes pour réduire le coût.`;}
+  else{v.style.cssText='margin-top:14px;padding:12px 16px;border-radius:10px;font-size:13px;font-weight:600;background:var(--blue-bg);border:1px solid var(--blue-border);color:#1e40af;';v.textContent=`💡 Collar à crédit de ${Math.abs(netCost).toFixed(0)} $ — vous êtes payé pour vous protéger.`;}
+}
+colUpdate();
+
+function showSpread(type){
+  const t1=document.getElementById('spreadTab1'),t2=document.getElementById('spreadTab2');
+  if(type==='bull'){t1.style.background='linear-gradient(135deg,var(--accent),var(--accent2))';t1.style.color='#fff';t2.style.background='transparent';t2.style.color='var(--text2)';}
+  else{t2.style.background='linear-gradient(135deg,var(--accent),var(--accent2))';t2.style.color='#fff';t1.style.background='transparent';t1.style.color='var(--text2)';}
+  document.getElementById('sp_type').value=type==='bull'?'bull':'bear';
+  const c=document.getElementById('spreadContent');
+  if(type==='bull'){
+    c.innerHTML=`<div class="card"><div class="card-title">📈 Bull Call Spread — Haussier modéré</div>
+    <p><strong>Construction :</strong> Acheter 1 Call strike bas (ATM) + Vendre 1 Call strike haut (OTM).</p>
+    <p><strong>Exemple KTOS à 30 $ :</strong> Acheter Call 30 $ à 1,55 $ + Vendre Call 34 $ à 0,75 $. Coût net : 0,80 $ (80 $ / contrat). Gain max : 4 $ − 0,80 $ = 3,20 $ (320 $ / contrat). Seuil rentabilité : 30,80 $.</p></div>
+    <div class="scen-grid"><div class="scen win"><div class="scen-title">✅ KTOS monte à 35 $</div><p>Les deux Calls sont ITM. Vous encaissez la différence de 4 $ moins le coût de 0,80 $ = <strong>+320 $</strong>.</p></div>
+    <div class="scen lose"><div class="scen-title">❌ KTOS reste à 28 $</div><p>Les deux Calls expirent sans valeur. Perte limitée au coût net : <strong>−80 $</strong>.</p></div></div>`;
+  } else {
+    c.innerHTML=`<div class="card"><div class="card-title">📉 Bear Put Spread — Baissier modéré</div>
+    <p><strong>Construction :</strong> Acheter 1 Put strike haut (ATM) + Vendre 1 Put strike bas (OTM).</p>
+    <p><strong>Exemple LASR à 42 $ :</strong> Acheter Put 42 $ à 2,30 $ + Vendre Put 38 $ à 0,90 $. Coût net : 1,40 $ (140 $ / contrat). Gain max : 4 $ − 1,40 $ = 2,60 $ (260 $ / contrat). Seuil rentabilité : 40,60 $.</p></div>
+    <div class="scen-grid"><div class="scen win"><div class="scen-title">✅ LASR chute à 36 $</div><p>Les deux Puts sont ITM. Vous encaissez la différence de 4 $ moins le coût de 1,40 $ = <strong>+260 $</strong>.</p></div>
+    <div class="scen lose"><div class="scen-title">❌ LASR monte à 45 $</div><p>Les deux Puts expirent sans valeur. Perte limitée au coût net : <strong>−140 $</strong>.</p></div></div>`;
+  }
+  spUpdate();
+}
+showSpread('bull');
+
+function spUpdate(){
+  const type=document.getElementById('sp_type').value;
+  const buyS=+document.getElementById('sp_buy').value||30;
+  const sellS=+document.getElementById('sp_sell').value||34;
+  const premBuy=+document.getElementById('sp_prem_buy').value||1.55;
+  const premSell=+document.getElementById('sp_prem_sell').value||0.75;
+  const netCost=(premBuy-premSell)*100;
+  const spread=Math.abs(sellS-buyS)*100;
+  const maxGain=spread-netCost;
+  const be=type==='bull'?buyS+(premBuy-premSell):buyS-(premBuy-premSell);
+  document.getElementById('sp_results').innerHTML=`
+    <div class="sim-res"><div class="sim-res-label">Coût net</div><div class="sim-res-val r">${netCost.toFixed(0)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Gain max</div><div class="sim-res-val g">${maxGain.toFixed(0)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Ratio R/R</div><div class="sim-res-val b">${(maxGain/netCost).toFixed(1)}×</div></div>
+    <div class="sim-res"><div class="sim-res-label">Breakeven</div><div class="sim-res-val b">${be.toFixed(2)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Perte max</div><div class="sim-res-val r">${netCost.toFixed(0)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Spread total</div><div class="sim-res-val b">${spread.toFixed(0)} $</div></div>`;
+}
+spUpdate();
+
+function strUpdate(){
+  const price=+document.getElementById('str_price').value||42;
+  const callPrem=+document.getElementById('str_call').value||2.20;
+  const putPrem=+document.getElementById('str_put').value||2.10;
+  const final=+document.getElementById('str_final').value||50;
+  const totalCost=(callPrem+putPrem)*100;
+  const callVal=Math.max(0,final-price)*100;
+  const putVal=Math.max(0,price-final)*100;
+  const pnl=Math.max(callVal,putVal)-totalCost;
+  const bUpper=price+callPrem+putPrem;
+  const bLower=price-callPrem-putPrem;
+  document.getElementById('str_results').innerHTML=`
+    <div class="sim-res"><div class="sim-res-label">Coût total</div><div class="sim-res-val r">${totalCost.toFixed(0)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">P&L estimé</div><div class="sim-res-val ${pnl>=0?'g':'r'}">${fDollar(pnl)}</div></div>
+    <div class="sim-res"><div class="sim-res-label">Seuil haut</div><div class="sim-res-val b">${bUpper.toFixed(2)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Seuil bas</div><div class="sim-res-val b">${bLower.toFixed(2)} $</div></div>
+    <div class="sim-res"><div class="sim-res-label">Mouvement req.</div><div class="sim-res-val b">±${((callPrem+putPrem)/price*100).toFixed(1)} %</div></div>
+    <div class="sim-res"><div class="sim-res-label">Statut</div><div class="sim-res-val ${pnl>=0?'g':'r'}">${pnl>=0?'✅ Profitable':'❌ Perte'}</div></div>`;
+}
+strUpdate();
+
+const checks=Array(7).fill(false);
+document.querySelectorAll('.check-item').forEach(el=>{
+  el.addEventListener('click',()=>{
+    const i=+el.dataset.i;checks[i]=!checks[i];
+    el.classList.toggle('done',checks[i]);
+    el.querySelector('.check-icon').textContent=checks[i]?'✅':'⬜';
+    const done=checks.filter(Boolean).length;
+    document.getElementById('checkBar').style.width=(done/7*100)+'%';
+    document.getElementById('checkLabel').textContent=`${done} / 7 concepts maîtrisés`;
+  });
+});
+
+const questions=[
+  {q:"Vous détenez 100 actions de KTOS à 42 $. Vous vendez un Call strike 46 $ et recevez 1,20 $. Quel est votre gain maximum par contrat ?",opts:["120 $","400 $","520 $","Illimité"],ans:2,expl:"✅ Gain max = (strike − coût) + premium = (46 − 42 + 1,20) × 100 = 520 $. C'est si l'action est appelée exactement au strike. Vous gardez aussi les 120 $ de premium dans tous les cas."},
+  {q:"Le Collar est une combinaison de :",opts:["Call acheté + Put acheté","Covered Call + Protective Put","Bull Spread + Bear Spread","Straddle + Butterfly"],ans:1,expl:"✅ Le Collar = Covered Call (vous vendez un Call au-dessus) + Protective Put (vous achetez un Put en dessous). Le premium du Call vendu finance le Put acheté — souvent zéro coût net."},
+  {q:"Un Bull Call Spread sur AAPL : achat Call 180 $ à 4,50 $, vente Call 190 $ à 1,80 $. Quel est le coût net et le gain maximum ?",opts:["Coût 6,30 $ · Gain max 3,70 $","Coût 2,70 $ · Gain max 7,30 $","Coût 2,70 $ · Gain max 270 $ par contrat","Coût 2,70 $ · Gain max 730 $ par contrat"],ans:3,expl:"✅ Coût net = 4,50 − 1,80 = 2,70 $ → 270 $ par contrat. Gain max = spread (10 $) − coût (2,70 $) = 7,30 $ → 730 $ par contrat."},
+  {q:"Vous achetez un Straddle sur TSLA à 260 $. Call ATM à 8 $, Put ATM à 7,50 $. Coût total : 1 550 $. Pour que ce soit profitable, TSLA doit :",opts:["Monter au-dessus de 260 $","Bouger de plus de 15,50 $ dans un sens ou l'autre","Baisser en dessous de 252 $","Rester stable autour de 260 $"],ans:1,expl:"✅ Le seuil de rentabilité = coût total ÷ 100 = 15,50 $ de mouvement dans un sens ou l'autre. Seuil haut : 260 + 15,50 = 275,50 $. Seuil bas : 260 − 15,50 = 244,50 $."},
+  {q:"Le Butterfly est une stratégie qui profite quand :",opts:["L'action bouge beaucoup","L'action reste stable autour du strike central","L'IV explose avant les earnings","L'action chute brutalement"],ans:1,expl:"✅ Le Butterfly génère son gain maximum si l'action expire exactement au strike central. C'est une stratégie pour les marchés calmes où vous attendez peu de mouvement."},
+  {q:"Vous détenez des actions et craignez une correction. Quelle stratégie vous protège le mieux à la baisse SANS limiter votre gain à la hausse ?",opts:["Covered Call","Collar","Protective Put","Bear Put Spread"],ans:2,expl:"✅ Le Protective Put protège à la baisse (perte max = premium payé + franchissement du strike) tout en conservant un gain ILLIMITÉ si l'action monte. Le Collar protège aussi mais plafonne les gains au strike du Call vendu."},
+  {q:"Quelle est la principale différence entre un Straddle et un Strangle ?",opts:["Le Straddle utilise des Calls, le Strangle des Puts","Le Straddle est toujours plus profitable","Le Straddle achète ATM (plus cher), le Strangle achète OTM (moins cher mais nécessite plus de mouvement)","Il n'y a aucune différence"],ans:2,expl:"✅ Le Straddle achète Call ATM + Put ATM (même strike). Le Strangle achète Call OTM + Put OTM (strikes différents, moins cher). Le Strangle coûte moins mais nécessite un mouvement encore plus important pour être profitable."},
+];
+let qIdx=0,qScore=0,qAnswered=false;
+function renderQuiz(){
+  const c=document.getElementById('quizContent');
+  if(qIdx>=questions.length){
+    const pct=Math.round(qScore/questions.length*100);
+    const msg=pct>=80?'🎉 Excellent ! Vous maîtrisez les stratégies. Prêt pour le Vol. 4 — Application réelle.':pct>=50?'👍 Bon travail ! Relisez les stratégies sur lesquelles vous avez hésité.':'📚 Les stratégies demandent de la pratique. Relisez et testez les simulateurs.';
+    c.innerHTML=`<div class="q-score"><div class="sn">${qScore}/${questions.length}</div><div class="sl">${pct} % de réussite</div><div class="sm">${msg}</div><button class="q-restart" onclick="qRestart()">🔄 Recommencer</button></div>`;
+    document.getElementById('qFill').style.width='100%';return;
+  }
+  document.getElementById('qFill').style.width=(qIdx/questions.length*100)+'%';
+  const q=questions[qIdx];
+  c.innerHTML=`<div class="q-counter">Question ${qIdx+1} sur ${questions.length}</div>
+  <div class="q-text">${q.q}</div>
+  <div class="q-opts">${q.opts.map((o,i)=>`<button class="q-opt" onclick="qAnswer(${i})">${o}</button>`).join('')}</div>
+  <div class="q-expl" id="qExpl"></div>
+  <div class="q-nav"><button class="q-btn" id="qNext" onclick="qNext()" disabled>Suivant →</button></div>`;
+  qAnswered=false;
+}
+function qAnswer(i){
+  if(qAnswered)return;qAnswered=true;
+  const q=questions[qIdx];
+  const opts=document.querySelectorAll('.q-opt');
+  opts.forEach(o=>o.classList.add('disabled'));
+  if(i===q.ans){opts[i].classList.add('correct');qScore++;}
+  else{opts[i].classList.add('wrong');opts[q.ans].classList.add('correct');}
+  const expl=document.getElementById('qExpl');
+  expl.textContent=q.expl;expl.className='q-expl show '+(i===q.ans?'ok':'ko');
+  document.getElementById('qNext').disabled=false;
+}
+function qNext(){qIdx++;renderQuiz();}
+function qRestart(){qIdx=0;qScore=0;qAnswered=false;renderQuiz();}
+renderQuiz();
+</script>
+</body>
+</html>
